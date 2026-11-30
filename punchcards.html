@@ -196,7 +196,6 @@
   <div id="paid-ok" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:16px;">
     <div class="code" id="code"></div>
     <p class="fine" id="paid-sub"></p>
-    <iframe id="card-frame" title="Your punch card" style="width:min(380px,92vw);height:300px;border:0;border-radius:16px;background:#0d0f1a;"></iframe>
   </div>
   <p class="fine" id="paid-wait"></p>
 </section>
@@ -420,7 +419,6 @@
           $('paid-sub').textContent = res.emailedTo
             ? 'Your digital punch card has been sent to your email at ' + res.emailedTo + '.'
             : 'Your digital punch card is on its way to your email.';
-          $('card-frame').src = API + '/card?code=' + res.pass.code;
           burst();
           return;
         }
