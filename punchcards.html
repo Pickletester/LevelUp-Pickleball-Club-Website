@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punch Cards — Level Up Pickleball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --green: #1db954; --red: #e63946; --bg: #0d0d0f; --surface: #16181c; --surface-2: #20232a; --text: #f0f0f0; --muted: #8a8f98; --line: rgba(255,255,255,.08); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Barlow', system-ui, sans-serif; min-height: 100%; }
+  body { display: flex; flex-direction: column; align-items: center; padding: 32px 16px 60px; gap: 20px; text-align: center; }
+  .tag { background: var(--red); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; font-size: 14px; }
+  h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(34px, 6vw, 54px); line-height: 1; }
+  h1 span { color: var(--green); }
+  .muted { color: var(--muted); max-width: 520px; line-height: 1.4; }
+  .product { width: min(480px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 32px 28px; }
+  .name { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 34px; text-transform: uppercase; }
+  .price { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 80px; color: var(--green); line-height: 1; margin: 12px 0 4px; }
+  .desc { color: var(--muted); font-size: 18px; }
+  button { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; font-size: 24px; padding: 18px 36px; border-radius: 14px; border: none; background: var(--green); color: #0d0d0f; cursor: pointer; }
+  button:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+  .msg { min-height: 1.4em; font-weight: 600; max-width: 520px; }
+  .msg.bad { color: var(--red); }
+  .code { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 96px; letter-spacing: 14px; color: var(--green); line-height: 1; }
+  .hide { display: none !important; }
+  .card-preview { width: min(340px, 90vw); height: min(214px, 56vw); background: linear-gradient(135deg, #0d0d0f, #16181c); border: 1px solid #2a2d35; border-radius: 14px; padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+
+
+<!-- Buy -->
+<section id="s-buy" style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+  <h1>Buy a <span>punch card</span></h1>
+  <div class="product" id="product"><div class="muted">Loading…</div></div>
+  <button id="buy" disabled>Pay now</button>
+  <div class="msg" id="msg"></div>
+  
+</section>
+
+<!-- After Stripe -->
+<section id="s-paid" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:18px;">
+  <h1>Thank <span>you!</span></h1>
+  <div class="muted" id="paid-wait">Confirming your payment…</div>
+  <div id="paid-ok" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+    <div class="muted">Your pass code</div>
+    <div class="code" id="code"></div>
+    <div class="card-preview" id="card-preview">
+      <div style="font-family:'Barlow Condensed';font-weight:900;font-size:14px;text-transform:uppercase;">Level Up <span style="color:#1db954">Pickleball</span></div>
+      <div>
+        <div style="font-family:'Barlow Condensed';font-weight:900;font-size:20px;text-transform:uppercase;" id="pv-name"></div>
+        <div style="font-family:'Barlow Condensed';font-weight:700;font-size:14px;letter-spacing:3px;color:#1db954;" id="pv-code"></div>
+      </div>
+    </div>
+    <div class="muted" id="paid-sub"></div>
+    <a id="card-link" href="#" style="font-family:'Barlow Condensed';font-weight:900;text-transform:uppercase;font-size:20px;color:#0d0d0f;background:#1db954;padding:14px 28px;border-radius:12px;text-decoration:none;">View &amp; print card</a>
+  </div>
+</section>
+
+<script>
+(() => {
+  const API = 'https://levelup-punchcards.s-jackson.workers.dev';
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let product = null;
+
+  async function getJson(path, opts) {
+    const res = await fetch(API + path, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    return data;
+  }
+  const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+
+  async function loadProduct() {
+    try {
+      const { products } = await getJson('/api/products');
+      product = products[0];
+      if (!product) { $('product').innerHTML = '<div class="muted">Nothing for sale right now.</div>'; return; }
+      $('product').innerHTML = `
+        <div class="name">${product.name}</div>
+        <div class="price">${money(product.price_cents)}</div>
+        <div class="desc">${product.uses} drop-ins · never expires</div>`;
+      $('buy').disabled = false;
+    } catch (err) {
+      $('product').innerHTML = '<div class="muted">Could not load: ' + err.message + '</div>';
+    }
+  }
+
+  $('buy').onclick = async () => {
+    $('buy').disabled = true;
+    $('msg').className = 'msg';
+    $('msg').textContent = 'Opening payment…';
+    try {
+      const { url } = await getJson('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product: product.key }),
+      });
+      location.href = url;
+    } catch (err) {
+      $('msg').className = 'msg bad';
+      $('msg').textContent = err.message;
+      $('buy').disabled = false;
+    }
+  };
+
+  // Back from Stripe: wait for the pass (the webhook or this page creates it), then show the code.
+  async function confirmPaid(sessionId) {
+    $('s-buy').classList.add('hide');
+    $('s-paid').classList.remove('hide');
+    for (let i = 0; i < 20; i++) {
+      try {
+        const res = await getJson('/api/paid?session_id=' + encodeURIComponent(sessionId));
+        if (res.paid) {
+          $('paid-wait').classList.add('hide');
+          $('paid-ok').classList.remove('hide');
+          $('code').textContent = res.pass.code.split('').join(' ');
+          $('pv-name').textContent = res.pass.firstName || 'Member';
+          $('pv-code').textContent = res.pass.code;
+          $('paid-sub').textContent = 'Scan your card barcode at the kiosk for each drop-in. Your code is also emailed to you when email is set up.';
+          $('card-link').href = API + '/card?code=' + res.pass.code;
+          return;
+        }
+      } catch (err) {
+        $('paid-wait').textContent = err.message;
+        return;
+      }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    $('paid-wait').textContent = 'Payment is still processing. Refresh this page in a minute with the same link.';
+  }
+
+  const paid = params.get('paid');
+  if (paid) confirmPaid(paid);
+  else loadProduct();
+})();
+</script>
+</body>
+</html>
