@@ -107,6 +107,15 @@
   .pay:disabled { background: #2a2f3d; color: #8A8F9E; }
   .product, .card { background: rgba(22,24,36,0.85); border-color: rgba(255,255,255,0.1); }
   footer { position: relative; z-index: 1; }
+  /* envelope: bobs and opens its flap, repeating */
+  .mail-anim { animation: mailBob 2.2s ease-in-out infinite; }
+  .mail-flap { transform-box: fill-box; transform-origin: 50% 0%; animation: mailFlap 2.2s ease-in-out infinite; }
+  .mail-dot { animation: mailDot 2.2s ease-in-out infinite; }
+  @keyframes mailBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes mailFlap { 0%,30% { transform: scaleY(1); } 55%,100% { transform: scaleY(-0.35); } }
+  @keyframes mailDot { 0%,50% { opacity: 1; } 60%,100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .mail-anim, .mail-flap, .mail-dot { animation: none; } }
+
   /* success screen: big and easy to read */
   #s-paid .eyebrow { font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif; font-size: clamp(64px, 12vw, 120px); line-height: 1; letter-spacing: 3px; color: #3CC440; text-shadow: 0 0 30px rgba(60,196,64,0.45); }
   #paid-sub { font-family: 'Barlow', sans-serif; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; color: #ffffff; max-width: 680px; font-weight: 500; }
@@ -194,6 +203,14 @@
 </section>
 
 <section id="s-paid" class="paid">
+  <div class="mail-anim" aria-hidden="true">
+    <svg viewBox="0 0 120 90" width="150" height="112">
+      <rect x="4" y="22" width="112" height="64" rx="8" fill="#ffffff"/>
+      <path d="M6 26 L60 62 L114 26" fill="none" stroke="#1E2B6E" stroke-width="4" stroke-linejoin="round"/>
+      <path class="mail-flap" d="M6 26 L60 -2 L114 26 L60 62 Z" fill="#3CC440" stroke="#1E2B6E" stroke-width="3" stroke-linejoin="round"/>
+      <circle class="mail-dot" cx="60" cy="44" r="6" fill="#1E2B6E"/>
+    </svg>
+  </div>
   <div class="eyebrow">You're in!</div>
   <div class="spinner" id="paid-spin"></div>
   <div id="paid-ok" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:16px;">
