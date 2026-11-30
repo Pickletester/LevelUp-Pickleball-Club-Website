@@ -173,6 +173,10 @@
       <input id="promo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" maxlength="40">
     </div>
     <div class="promo-ok" id="promo-ok"></div>
+    <button class="promo-toggle" id="gift-toggle" type="button">Buying this as a gift?</button>
+    <div class="promo-box" id="gift-box">
+      <input id="gift" type="email" autocomplete="off" placeholder="Their email address" maxlength="120">
+    </div>
   </div>
 
   <button class="pay" id="pay" disabled>Pay now</button>
@@ -302,6 +306,11 @@
   }
 
   // promo box
+  $('gift-toggle').onclick = () => {
+    $('gift-box').classList.toggle('show');
+    if ($('gift-box').classList.contains('show')) $('gift').focus();
+  };
+
   $('promo-toggle').onclick = () => {
     $('promo-box').classList.toggle('show');
     if ($('promo-box').classList.contains('show')) $('promo').focus();
@@ -321,7 +330,7 @@
       const data = await api('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product: product.key, promo: $('promo').value.trim() }),
+        body: JSON.stringify({ product: product.key, promo: $('promo').value.trim(), gift_email: $('gift').value.trim() }),
       });
       if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
       await openCheckout(data);
@@ -407,8 +416,10 @@
           $('paid-spin').classList.add('hide');
           $('paid-wait').textContent = '';
           $('paid-ok').classList.remove('hide');
-          $('code').textContent = res.pass.code.split('').join(' ');
-          $('paid-sub').textContent = 'Scan your card barcode at the kiosk each visit. Your code is also emailed to you.';
+          $('code').textContent = '';
+          $('paid-sub').textContent = res.emailedTo
+            ? 'An email with your digital punch card has been sent to ' + res.emailedTo + '. Scan the barcode in it at the kiosk each visit.'
+            : 'An email with your digital punch card is on its way. Scan the barcode in it at the kiosk each visit.';
           $('card-link').href = API + '/card?code=' + res.pass.code;
           burst();
           return;
