@@ -93,6 +93,11 @@
 </section>
 
 <!-- paid -->
+<section id="s-checkout" class="hide" style="flex-direction:column;align-items:center;gap:16px;width:100%;">
+  <button class="back" id="back" type="button" style="background:none;border:none;color:#8a8f98;text-decoration:underline;font-size:16px;cursor:pointer;">&larr; Back</button>
+  <div id="checkout" style="width:min(560px,94vw);min-height:520px;"></div>
+</section>
+
 <section id="s-paid" class="paid">
   <div class="eyebrow">You're in!</div>
   <div class="spinner" id="paid-spin"></div>
@@ -156,17 +161,47 @@
     $('msg').textContent = '';
     $('pay').textContent = 'Opening payment…';
     try {
-      const { url } = await api('/api/checkout', {
+      const data = await api('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ product: product.key, promo: $('promo').value.trim() }),
       });
-      location.href = url;
+      if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
+      await openCheckout(data);
     } catch (err) {
       $('msg').textContent = err.message;
       $('pay').textContent = 'Pay now';
       $('pay').disabled = false;
     }
+  };
+
+  // Stripe embedded checkout: the payment form appears on this page
+  function loadStripeJs() {
+    return new Promise((resolve, reject) => {
+      if (window.Stripe) return resolve();
+      const s = document.createElement('script');
+      s.src = 'https://js.stripe.com/v3/';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load the payment form.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function openCheckout(data) {
+    await loadStripeJs();
+    const stripe = Stripe(data.publishableKey);
+    const checkout = await stripe.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+    $('s-buy').classList.add('hide');
+    $('s-checkout').style.display = 'flex';
+    checkout.mount('#checkout');
+    $('pay').textContent = 'Pay now';
+    $('pay').disabled = false;
+  }
+
+  $('back').onclick = () => {
+    $('s-checkout').style.display = 'none';
+    $('s-buy').classList.remove('hide');
+    $('checkout').innerHTML = '';
   };
 
   // tilt the card toward the mouse
