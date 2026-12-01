@@ -373,10 +373,18 @@
     });
   }
 
+  let activeCheckout = null;
+  function closeActiveCheckout() {
+    if (activeCheckout) { try { activeCheckout.destroy(); } catch (_) {} activeCheckout = null; }
+    $('checkout').innerHTML = '';
+  }
+
   async function openCheckout(data) {
     await loadStripeJs();
+    closeActiveCheckout();
     const stripe = Stripe(data.publishableKey);
     const checkout = await stripe.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+    activeCheckout = checkout;
     $('s-buy').classList.add('hide');
     $('s-checkout').style.display = 'flex';
     checkout.mount('#checkout');
@@ -387,7 +395,7 @@
   $('back').onclick = () => {
     $('s-checkout').style.display = 'none';
     $('s-buy').classList.remove('hide');
-    $('checkout').innerHTML = '';
+    closeActiveCheckout();
   };
 
   // tilt the card toward the mouse
