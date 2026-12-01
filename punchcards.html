@@ -120,6 +120,27 @@
   #s-paid .eyebrow { font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif; font-size: clamp(64px, 12vw, 120px); line-height: 1; letter-spacing: 3px; color: #3CC440; text-shadow: 0 0 30px rgba(60,196,64,0.45); }
   #paid-sub { font-family: 'Barlow', sans-serif; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; color: #ffffff; max-width: 680px; font-weight: 500; }
 </style>
+
+<style id="v2">
+  /* Modern buy page */
+  h1 { font-size: clamp(42px, 7vw, 76px); letter-spacing: .5px; }
+  .eyebrow { letter-spacing: 4px; opacity: .8; }
+  .card-wrap { perspective: 1000px; }
+  .pcard { border-radius: 28px; padding: 36px 32px 30px; background: linear-gradient(160deg, rgba(30,36,50,.96), rgba(12,15,24,.96)); border: 1px solid rgba(60,196,64,.28); box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); }
+  .pname { font-size: 18px; letter-spacing: 3px; color: #8fe89a; }
+  .price { font-size: clamp(84px, 14vw, 104px); }
+  .desc { color: #aab1bf; font-size: 19px; }
+  .benefits { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 520px; }
+  .benefits span { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 9px 16px; font-size: 15px; color: #dfe4ee; }
+  .promo { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(460px, 92vw); }
+  .promo-toggle { border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.04); padding: 10px 20px; font-size: 15px; text-decoration: none; color: #e7eaf0; }
+  .promo-toggle:hover { border-color: rgba(60,196,64,.6); color: #fff; }
+  .promo-box input { border-radius: 14px; }
+  .pay { width: min(440px, 92vw); border-radius: 999px; font-size: 24px; padding: 20px 40px; box-shadow: 0 16px 44px rgba(60,196,64,.4); animation: none; }
+  .pay:hover { transform: translateY(-2px); }
+  .fine { color: #8b92a0; font-size: 14px; max-width: 460px; text-align: center; line-height: 1.5; }
+  .msg { min-height: 1.2em; }
+</style>
 </head>
 <body>
 
@@ -177,6 +198,13 @@
       <div class="desc" id="desc">6 drop-ins · never expires</div>
       <div class="slots" id="slots"></div>
     </div>
+  </div>
+
+  <div class="benefits">
+    <span>6 visits</span>
+    <span>Never expires</span>
+    <span>Scan at the kiosk</span>
+    <span>Pass by email &amp; wallet</span>
   </div>
 
   <div class="promo">
