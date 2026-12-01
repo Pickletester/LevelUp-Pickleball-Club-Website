@@ -11,7 +11,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Punch Cards | LevelUp Pickleball Club</title>
-<meta name="description" content="Buy a LevelUp Pickleball Club punch card. Six drop-ins, never expires.">
+<meta name="description" content="Buy a LevelUp Pickleball Club punch card. Six drop-ins, valid for one year.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -193,7 +193,7 @@
     <div class="pcard" id="pcard">
       <div class="pname" id="pname">6-Visit Punch Card</div>
       <div class="price" id="price">$100</div>
-      <div class="desc" id="desc">6 drop-ins · never expires</div>
+      <div class="desc" id="desc">6 drop-ins · valid for 1 year</div>
       <div class="slots" id="slots"></div>
     </div>
   </div>
@@ -337,7 +337,7 @@
       if (!product) { $('desc').textContent = 'Nothing for sale right now.'; return; }
       $('pname').textContent = product.name;
       $('price').textContent = money(product.price_cents);
-      $('desc').textContent = product.uses + ' drop-ins · never expires';
+      $('desc').textContent = product.uses + ' drop-ins · valid for 1 year';
       drawSlots(product.uses);
       $('pay').disabled = false;
       burst();
