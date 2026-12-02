@@ -320,6 +320,8 @@
     .pc-ad-cta b { display:inline-block; animation:pcNudge 1.4s ease-in-out infinite; }
     @keyframes pcNudge { 0%,100% { transform:translateX(0); } 50% { transform:translateX(5px); } }
     @media (prefers-reduced-motion: reduce) { .pc-ad-shine, .pc-ad-cta b { animation:none; } }
+    .pc-ad-img { display:block; width:100%; margin-bottom:1.25rem; padding:0; border:none; border-radius:18px; overflow:hidden; background:none; cursor:pointer; box-shadow:0 18px 50px rgba(0,0,0,.5); }
+    .pc-ad-img:hover { box-shadow:0 26px 60px rgba(0,0,0,.55), 0 0 60px rgba(60,196,64,.45); }
 </style>
 </head>
 <body>
@@ -416,20 +418,8 @@
         </div>
       </div>
       <div class="hero-visual" style="margin-top:0;align-self:start;" id="heroVisual">
-        <button type="button" onclick="openPunchCardModal()" class="cc-promo pc-ad" aria-label="Digital punch cards. Tap to buy or gift one.">
-          <span class="pc-ad-shine" aria-hidden="true"></span>
-          <span class="pc-ad-chip">🎁 Gift idea</span>
-          <div class="pc-ad-top">
-            <div class="pc-ad-title">DIGITAL PUNCH <span>CARDS</span></div>
-            <div class="pc-ad-price"><small>6 visits</small>$100</div>
-          </div>
-          <div class="pc-ad-slots" aria-hidden="true">
-            <span class="pc-ad-slot on">✓</span><span class="pc-ad-slot on">✓</span><span class="pc-ad-slot on">✓</span><span class="pc-ad-slot">4</span><span class="pc-ad-slot">5</span><span class="pc-ad-slot">6</span>
-          </div>
-          <div class="pc-ad-foot">
-            <span>The perfect gift for any player</span>
-            <span class="pc-ad-cta">Tap to get yours <b>→</b></span>
-          </div>
+        <button type="button" onclick="openPunchCardModal()" class="cc-promo pc-ad-img" aria-label="Digital punch cards. Tap to buy or gift one.">
+          <img src="https://pub-d884496adff243c08bda3301b36cb50f.r2.dev/Web%20Images/App/Neon%20Digital%20Punch%20Card%20Ad.webp" alt="Digital Punch Cards: 6 visits for $100. The perfect gift for any player. Tap to get yours." loading="eager" decoding="async" style="display:block;width:100%;height:auto;">
         </button>
         <div style="position:relative;">
           <div class="hero-img-frame" style="padding:0;overflow:hidden;aspect-ratio:16/9;position:relative;background:var(--navy-dark);">
