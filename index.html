@@ -725,6 +725,10 @@
     .pc-back { background:none; border:none; color:rgba(255,255,255,.7); text-decoration:underline; font-size:1rem; cursor:pointer; margin-bottom:.5rem; }
     .pc-checkout { background:#fff; border-radius:12px; min-height:420px; text-align:left; }
     .pc-hide { display:none !important; }
+    .pc-promo-toggle { display:inline-block; margin-top:.9rem; background:none; border:none; color:rgba(255,255,255,.75); text-decoration:underline; font-family:'Barlow',sans-serif; font-size:.95rem; cursor:pointer; padding:4px; }
+    .pc-promo-box { display:none; margin-top:.5rem; }
+    .pc-promo-box.show { display:block; }
+    .pc-promo-box .pc-input { text-align:center; text-transform:uppercase; letter-spacing:2px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.15rem; }
   </style>
   <div id="punchCardModal" role="dialog" aria-modal="true" aria-label="Buy a digital punch card">
     <div class="pc-card">
@@ -743,6 +747,11 @@
         <div class="pc-gift-box" id="pc-gift-box">
           <input class="pc-input" id="pc-gift-email" type="email" autocomplete="off" placeholder="Their email address" maxlength="120">
           <p class="pc-hint">We'll email the punch card to them. You'll get a confirmation too.</p>
+        </div>
+
+        <button class="pc-promo-toggle" id="pc-promo-toggle" type="button">Have a promo code?</button>
+        <div class="pc-promo-box" id="pc-promo-box">
+          <input class="pc-input" id="pc-promo" type="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" maxlength="40">
         </div>
 
         <button class="pc-pay" id="pc-pay" type="button" disabled>Pay now</button>
@@ -803,6 +812,11 @@
       }
     }
 
+    $('pc-promo-toggle').onclick = function () {
+      $('pc-promo-box').classList.toggle('show');
+      if ($('pc-promo-box').classList.contains('show')) $('pc-promo').focus();
+    };
+
     $('pc-gift-check').addEventListener('change', function () {
       $('pc-gift-box').classList.toggle('show', this.checked);
       if (this.checked) $('pc-gift-email').focus();
@@ -823,7 +837,7 @@
         const data = await api('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product: product.key, promo: '', gift_email: isGift ? giftEmail : '' }),
+          body: JSON.stringify({ product: product.key, promo: $('pc-promo').value.trim(), gift_email: isGift ? giftEmail : '' }),
         });
         if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
         await openCheckout(data);
