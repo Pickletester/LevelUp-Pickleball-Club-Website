@@ -397,14 +397,14 @@
         </div>
       </div>
       <div class="hero-visual" style="margin-top:0;align-self:start;" id="heroVisual">
-        <a href="/replay" class="cc-promo" style="display:block;margin-bottom:1.25rem;padding:1.7rem 1.6rem;border-radius:14px;background:radial-gradient(ellipse at 100% 0%,rgba(60,196,64,.22),transparent 60%),linear-gradient(120deg,rgba(11,13,24,.9) 0%,rgba(22,32,90,.84) 100%),url('https://pub-d884496adff243c08bda3301b36cb50f.r2.dev/Web%20Images/Replay/CCcourt.jpg') center/cover no-repeat;border:1px solid rgba(60,196,64,.45);box-shadow:0 16px 44px rgba(0,0,0,.45);text-decoration:none;color:#fff;text-align:left;">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);"><span style="color:#3cc440;">●</span> COURT<span style="color:#3cc440;">CAM</span> · LEVELUP PICKLEBALL CLUB</div>
+        <button type="button" onclick="openPunchCardModal()" class="cc-promo" style="display:block;width:100%;margin-bottom:1.25rem;padding:1.7rem 1.6rem;border-radius:14px;background:radial-gradient(ellipse at 100% 0%,rgba(60,196,64,.28),transparent 60%),linear-gradient(120deg,rgba(11,13,24,.92) 0%,rgba(22,32,90,.88) 100%);border:1px solid rgba(60,196,64,.45);box-shadow:0 16px 44px rgba(0,0,0,.45);font:inherit;color:#fff;text-align:left;cursor:pointer;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);"><span style="color:#3cc440;">●</span> DIGITAL · LEVELUP PICKLEBALL CLUB</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;flex-wrap:nowrap;">
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,5.2vw,3.6rem);line-height:.95;letter-spacing:.01em;min-width:0;">WATCH YOUR <span style="color:#3cc440;">MATCH</span></div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,5.2vw,3.6rem);line-height:.95;letter-spacing:.01em;min-width:0;">DIGITAL PUNCH <span style="color:#3cc440;">CARDS</span></div>
             
           </div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;color:rgba(255,255,255,.85);margin-top:.6rem;">EVERY COURT IN HD. READY 5 MIN AFTER YOU PLAY.</div>
-        </a>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;color:rgba(255,255,255,.85);margin-top:.6rem;">THE PERFECT GIFT FOR ANY PLAYER. TAP TO LEARN MORE.</div>
+        </button>
         <div style="position:relative;">
           <div class="hero-img-frame" style="padding:0;overflow:hidden;aspect-ratio:16/9;position:relative;background:var(--navy-dark);">
             <video id="heroVideo" autoplay muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block;background:var(--navy-dark);">
@@ -677,6 +677,47 @@
     function closeWeeklySchedule(){ document.getElementById('weeklyScheduleModal').classList.remove('open'); document.body.style.overflow=''; }
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeWeeklySchedule(); });
     document.getElementById('weeklyScheduleModal').addEventListener('click', function(e){ if(e.target===this) closeWeeklySchedule(); });
+  </script>
+
+  <!-- DIGITAL PUNCH CARD POPUP -->
+  <style>
+    #punchCardModal { display:none; position:fixed; inset:0; z-index:10000; background:rgba(8,12,28,.85); align-items:center; justify-content:center; padding:1rem; }
+    #punchCardModal.open { display:flex; }
+    .pc-card { position:relative; width:min(460px,100%); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg,#16205a,#0b0d18); border:1px solid rgba(60,196,64,.5); border-radius:18px; padding:2.2rem 1.6rem 1.6rem; color:#fff; box-shadow:0 24px 60px rgba(0,0,0,.6); text-align:center; }
+    .pc-x { position:absolute; top:.7rem; right:.8rem; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:999px; padding:.35rem .8rem; font-family:'Barlow Condensed',sans-serif; font-weight:700; cursor:pointer; }
+    .pc-eyebrow { font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:.2em; text-transform:uppercase; font-size:.8rem; color:rgba(255,255,255,.6); }
+    .pc-title { font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:clamp(2.2rem,8vw,3rem); line-height:1; margin:.5rem 0 .3rem; letter-spacing:.01em; }
+    .pc-title span { color:#3cc440; }
+    .pc-price { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.3rem; color:#3cc440; }
+    .pc-list { list-style:none; padding:0; margin:1.1rem 0; text-align:left; font-family:'Barlow',sans-serif; font-size:1rem; line-height:1.5; color:rgba(255,255,255,.92); }
+    .pc-list li { padding:.35rem 0 .35rem 1.6rem; position:relative; }
+    .pc-list li::before { content:'✓'; position:absolute; left:0; color:#3cc440; font-weight:900; }
+    .pc-gift { background:rgba(60,196,64,.12); border:1px dashed rgba(60,196,64,.6); border-radius:12px; padding:.9rem 1rem; margin:0 0 1.2rem; font-family:'Barlow',sans-serif; font-size:.98rem; line-height:1.45; }
+    .pc-gift strong { color:#3cc440; }
+    .pc-buy { display:block; background:#3cc440; color:#0b1f07; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.15rem; letter-spacing:.04em; text-transform:uppercase; text-decoration:none; padding:.95rem 1rem; border-radius:12px; }
+    .pc-fine { font-family:'Barlow',sans-serif; font-size:.8rem; color:rgba(255,255,255,.6); margin:.9rem 0 0; }
+  </style>
+  <div id="punchCardModal" role="dialog" aria-modal="true" aria-label="Digital punch cards">
+    <div class="pc-card">
+      <button class="pc-x" type="button" onclick="closePunchCardModal()">✕ Close</button>
+      <div class="pc-eyebrow">LevelUp Pickleball Club</div>
+      <h2 class="pc-title">Digital <span>Punch Cards</span></h2>
+      <div class="pc-price">6 visits for $100 · valid for 1 year</div>
+      <ul class="pc-list">
+        <li>Scan your barcode at our check-in kiosk and your visit is punched.</li>
+        <li>Add it to Apple Wallet or Google Wallet. No plastic card to lose.</li>
+        <li>Use your visits any time within one year of purchase.</li>
+      </ul>
+      <div class="pc-gift"><strong>The perfect gift.</strong> Send a punch card to any player. We email it to them with their barcode, and you get a confirmation.</div>
+      <a class="pc-buy" href="/punchcards">Buy a Punch Card</a>
+      <p class="pc-fine">Your card is emailed right after purchase. Check your spam folder if you don't see it.</p>
+    </div>
+  </div>
+  <script>
+    function openPunchCardModal(){ document.getElementById('punchCardModal').classList.add('open'); document.body.style.overflow='hidden'; }
+    function closePunchCardModal(){ document.getElementById('punchCardModal').classList.remove('open'); document.body.style.overflow=''; }
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closePunchCardModal(); });
+    document.getElementById('punchCardModal').addEventListener('click', function(e){ if(e.target===this) closePunchCardModal(); });
   </script>
 
   <!-- TESTIMONIALS -->
