@@ -679,45 +679,181 @@
     document.getElementById('weeklyScheduleModal').addEventListener('click', function(e){ if(e.target===this) closeWeeklySchedule(); });
   </script>
 
-  <!-- DIGITAL PUNCH CARD POPUP -->
+  <!-- DIGITAL PUNCH CARD PAYMENT POPUP -->
   <style>
-    #punchCardModal { display:none; position:fixed; inset:0; z-index:10000; background:rgba(8,12,28,.85); align-items:center; justify-content:center; padding:1rem; }
+    #punchCardModal { display:none; position:fixed; inset:0; z-index:10000; background:rgba(8,12,28,.85); align-items:center; justify-content:center; padding:1rem; overflow-y:auto; }
     #punchCardModal.open { display:flex; }
-    .pc-card { position:relative; width:min(460px,100%); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg,#16205a,#0b0d18); border:1px solid rgba(60,196,64,.5); border-radius:18px; padding:2.2rem 1.6rem 1.6rem; color:#fff; box-shadow:0 24px 60px rgba(0,0,0,.6); text-align:center; }
+    .pc-card { position:relative; width:min(520px,100%); max-height:94vh; overflow-y:auto; background:linear-gradient(160deg,#16205a,#0b0d18); border:1px solid rgba(60,196,64,.5); border-radius:18px; padding:2.2rem 1.5rem 1.5rem; color:#fff; box-shadow:0 24px 60px rgba(0,0,0,.6); text-align:center; font-family:'Barlow',sans-serif; }
     .pc-x { position:absolute; top:.7rem; right:.8rem; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:999px; padding:.35rem .8rem; font-family:'Barlow Condensed',sans-serif; font-weight:700; cursor:pointer; }
     .pc-eyebrow { font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:.2em; text-transform:uppercase; font-size:.8rem; color:rgba(255,255,255,.6); }
-    .pc-title { font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:clamp(2.2rem,8vw,3rem); line-height:1; margin:.5rem 0 .3rem; letter-spacing:.01em; }
+    .pc-title { font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:clamp(2.2rem,8vw,3rem); line-height:1; margin:.5rem 0 1rem; letter-spacing:.01em; }
     .pc-title span { color:#3cc440; }
-    .pc-price { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.3rem; color:#3cc440; }
-    .pc-list { list-style:none; padding:0; margin:1.1rem 0; text-align:left; font-family:'Barlow',sans-serif; font-size:1rem; line-height:1.5; color:rgba(255,255,255,.92); }
-    .pc-list li { padding:.35rem 0 .35rem 1.6rem; position:relative; }
-    .pc-list li::before { content:'✓'; position:absolute; left:0; color:#3cc440; font-weight:900; }
-    .pc-gift { background:rgba(60,196,64,.12); border:1px dashed rgba(60,196,64,.6); border-radius:12px; padding:.9rem 1rem; margin:0 0 1.2rem; font-family:'Barlow',sans-serif; font-size:.98rem; line-height:1.45; }
-    .pc-gift strong { color:#3cc440; }
-    .pc-buy { display:block; background:#3cc440; color:#0b1f07; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.15rem; letter-spacing:.04em; text-transform:uppercase; text-decoration:none; padding:.95rem 1rem; border-radius:12px; }
-    .pc-fine { font-family:'Barlow',sans-serif; font-size:.8rem; color:rgba(255,255,255,.6); margin:.9rem 0 0; }
+    .pc-product { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:1rem; }
+    .pc-pname { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.25rem; letter-spacing:.02em; }
+    .pc-price { font-family:'Bebas Neue',sans-serif; font-size:2.6rem; color:#3cc440; line-height:1.05; }
+    .pc-desc { font-size:.95rem; color:rgba(255,255,255,.8); }
+    .pc-check { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:1.2rem 0 .4rem; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.1rem; cursor:pointer; user-select:none; }
+    .pc-check input { width:20px; height:20px; accent-color:#3cc440; cursor:pointer; }
+    .pc-gift-box { display:none; margin-top:.5rem; }
+    .pc-gift-box.show { display:block; }
+    .pc-input { width:100%; box-sizing:border-box; padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#fff; font-family:'Barlow',sans-serif; font-size:1rem; }
+    .pc-input::placeholder { color:rgba(255,255,255,.45); }
+    .pc-input:focus { outline:2px solid #3cc440; outline-offset:2px; }
+    .pc-hint { font-size:.8rem; color:rgba(255,255,255,.6); margin:.4rem 0 0; }
+    .pc-pay { display:block; width:100%; margin-top:1.1rem; background:#3cc440; color:#0b1f07; border:none; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.2rem; letter-spacing:.04em; text-transform:uppercase; padding:.95rem 1rem; border-radius:12px; cursor:pointer; }
+    .pc-pay:disabled { opacity:.5; cursor:default; }
+    .pc-msg { min-height:1.3em; margin-top:.6rem; color:#ffb4b4; font-size:.95rem; }
+    .pc-fine { font-size:.8rem; color:rgba(255,255,255,.6); margin:.6rem 0 0; }
+    .pc-checkout-wrap { display:none; margin-top:.5rem; }
+    .pc-checkout-wrap.show { display:block; }
+    .pc-back { background:none; border:none; color:rgba(255,255,255,.7); text-decoration:underline; font-size:1rem; cursor:pointer; margin-bottom:.5rem; }
+    .pc-checkout { background:#fff; border-radius:12px; min-height:420px; text-align:left; }
+    .pc-hide { display:none !important; }
   </style>
-  <div id="punchCardModal" role="dialog" aria-modal="true" aria-label="Digital punch cards">
+  <div id="punchCardModal" role="dialog" aria-modal="true" aria-label="Buy a digital punch card">
     <div class="pc-card">
       <button class="pc-x" type="button" onclick="closePunchCardModal()">✕ Close</button>
       <div class="pc-eyebrow">LevelUp Pickleball Club</div>
-      <h2 class="pc-title">Digital <span>Punch Cards</span></h2>
-      <div class="pc-price">6 visits for $100 · valid for 1 year</div>
-      <ul class="pc-list">
-        <li>Scan your barcode at our check-in kiosk and your visit is punched.</li>
-        <li>Add it to Apple Wallet or Google Wallet. No plastic card to lose.</li>
-        <li>Use your visits any time within one year of purchase.</li>
-      </ul>
-      <div class="pc-gift"><strong>The perfect gift.</strong> Send a punch card to any player. We email it to them with their barcode, and you get a confirmation.</div>
-      <a class="pc-buy" href="/punchcards">Buy a Punch Card</a>
-      <p class="pc-fine">Your card is emailed right after purchase. Check your spam folder if you don't see it.</p>
+      <h2 class="pc-title">Buy a <span>punch card</span></h2>
+
+      <div id="pc-buy-view">
+        <div class="pc-product">
+          <div class="pc-pname" id="pc-pname">6-Visit Punch Card</div>
+          <div class="pc-price" id="pc-price">$100</div>
+          <div class="pc-desc" id="pc-desc">6 drop-ins · valid for 1 year</div>
+        </div>
+
+        <label class="pc-check"><input type="checkbox" id="pc-gift-check"> This is a gift</label>
+        <div class="pc-gift-box" id="pc-gift-box">
+          <input class="pc-input" id="pc-gift-email" type="email" autocomplete="off" placeholder="Their email address" maxlength="120">
+          <p class="pc-hint">We'll email the punch card to them. You'll get a confirmation too.</p>
+        </div>
+
+        <button class="pc-pay" id="pc-pay" type="button" disabled>Pay now</button>
+        <div class="pc-msg" id="pc-msg"></div>
+        <p class="pc-fine">Your card is emailed right after payment. Check your spam folder if you don't see it.</p>
+      </div>
+
+      <div class="pc-checkout-wrap" id="pc-checkout-wrap">
+        <button class="pc-back" id="pc-back" type="button">&larr; Back</button>
+        <div class="pc-checkout" id="pc-checkout"></div>
+      </div>
     </div>
   </div>
   <script>
-    function openPunchCardModal(){ document.getElementById('punchCardModal').classList.add('open'); document.body.style.overflow='hidden'; }
-    function closePunchCardModal(){ document.getElementById('punchCardModal').classList.remove('open'); document.body.style.overflow=''; }
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closePunchCardModal(); });
-    document.getElementById('punchCardModal').addEventListener('click', function(e){ if(e.target===this) closePunchCardModal(); });
+  (function () {
+    const API = 'https://passes.leveluppickleballclub.com';
+    const $ = (id) => document.getElementById(id);
+    let product = null;
+    let loading = false;
+    let activeCheckout = null;
+    const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+
+    window.openPunchCardModal = function () {
+      $('punchCardModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (!product && !loading) loadProduct();
+    };
+    window.closePunchCardModal = function () {
+      $('punchCardModal').classList.remove('open');
+      document.body.style.overflow = '';
+      closeActiveCheckout();
+      showBuyView();
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePunchCardModal(); });
+    $('punchCardModal').addEventListener('click', function (e) { if (e.target === this) closePunchCardModal(); });
+
+    async function api(path, opts) {
+      const res = await fetch(API + path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      return data;
+    }
+
+    async function loadProduct() {
+      loading = true;
+      try {
+        const { products } = await api('/api/products');
+        product = products[0];
+        if (!product) { $('pc-desc').textContent = 'Nothing for sale right now.'; return; }
+        $('pc-pname').textContent = product.name;
+        $('pc-price').textContent = money(product.price_cents);
+        $('pc-desc').textContent = product.uses + ' drop-ins · valid for 1 year';
+        $('pc-pay').disabled = false;
+      } catch (err) {
+        $('pc-desc').textContent = 'Could not load the card: ' + err.message;
+      } finally {
+        loading = false;
+      }
+    }
+
+    $('pc-gift-check').addEventListener('change', function () {
+      $('pc-gift-box').classList.toggle('show', this.checked);
+      if (this.checked) $('pc-gift-email').focus();
+    });
+
+    $('pc-pay').onclick = async function () {
+      if (!product) return;
+      const isGift = $('pc-gift-check').checked;
+      const giftEmail = $('pc-gift-email').value.trim();
+      $('pc-msg').textContent = '';
+      if (isGift && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(giftEmail)) {
+        $('pc-msg').textContent = 'Please enter the email address for your gift recipient.';
+        return;
+      }
+      $('pc-pay').disabled = true;
+      $('pc-pay').textContent = 'Opening payment…';
+      try {
+        const data = await api('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product: product.key, promo: '', gift_email: isGift ? giftEmail : '' }),
+        });
+        if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
+        await openCheckout(data);
+      } catch (err) {
+        $('pc-msg').textContent = err.message;
+        $('pc-pay').textContent = 'Pay now';
+        $('pc-pay').disabled = false;
+      }
+    };
+
+    function loadStripeJs() {
+      return new Promise((resolve, reject) => {
+        if (window.Stripe) return resolve();
+        const s = document.createElement('script');
+        s.src = 'https://js.stripe.com/v3/';
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load the payment form.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function closeActiveCheckout() {
+      if (activeCheckout) { try { activeCheckout.destroy(); } catch (_) {} activeCheckout = null; }
+      $('pc-checkout').innerHTML = '';
+    }
+
+    function showBuyView() {
+      $('pc-checkout-wrap').classList.remove('show');
+      $('pc-buy-view').classList.remove('pc-hide');
+      $('pc-pay').textContent = 'Pay now';
+      $('pc-pay').disabled = !product;
+    }
+
+    async function openCheckout(data) {
+      await loadStripeJs();
+      closeActiveCheckout();
+      const stripe = Stripe(data.publishableKey);
+      const checkout = await stripe.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+      activeCheckout = checkout;
+      $('pc-buy-view').classList.add('pc-hide');
+      $('pc-checkout-wrap').classList.add('show');
+      checkout.mount('#pc-checkout');
+    }
+
+    $('pc-back').onclick = showBuyView;
+  })();
   </script>
 
   <!-- TESTIMONIALS -->
