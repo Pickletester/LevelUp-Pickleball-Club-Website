@@ -202,6 +202,7 @@
     <button class="promo-toggle" id="gift-toggle" type="button">Buying this as a gift?</button>
     <div class="promo-box" id="gift-box">
       <input id="gift" type="email" autocomplete="off" placeholder="Their email address" maxlength="120">
+      <input id="gift-name" type="text" autocomplete="off" placeholder="Their name" maxlength="80">
     </div>
   </div>
 
@@ -359,7 +360,7 @@
       const data = await api('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product: product.key, promo: '', gift_email: $('gift').value.trim() }),
+        body: JSON.stringify({ product: product.key, promo: '', gift_email: $('gift').value.trim(), gift_name: $('gift-name').value.trim() }),
       });
       if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
       await openCheckout(data);
