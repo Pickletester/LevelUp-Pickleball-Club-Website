@@ -750,11 +750,6 @@
           <p class="pc-hint">We'll email the punch card to them. You'll get a confirmation too.</p>
         </div>
 
-        <button class="pc-promo-toggle" id="pc-promo-toggle" type="button">Have a promo code?</button>
-        <div class="pc-promo-box" id="pc-promo-box">
-          <input class="pc-input" id="pc-promo" type="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" maxlength="40">
-        </div>
-
         <button class="pc-pay" id="pc-pay" type="button" disabled>Pay now</button>
         <div class="pc-msg" id="pc-msg"></div>
         <p class="pc-fine">Your card is emailed right after payment. Check your spam folder if you don't see it.</p>
@@ -813,11 +808,6 @@
       }
     }
 
-    $('pc-promo-toggle').onclick = function () {
-      $('pc-promo-box').classList.toggle('show');
-      if ($('pc-promo-box').classList.contains('show')) $('pc-promo').focus();
-    };
-
     $('pc-gift-check').addEventListener('change', function () {
       $('pc-gift-box').classList.toggle('show', this.checked);
       if (this.checked) $('pc-gift-email').focus();
@@ -842,7 +832,7 @@
         const data = await api('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product: product.key, promo: $('pc-promo').value.trim(), gift_email: isGift ? giftEmail : '', gift_name: isGift ? $('pc-gift-name').value.trim() : '' }),
+          body: JSON.stringify({ product: product.key, promo: '', gift_email: isGift ? giftEmail : '', gift_name: isGift ? $('pc-gift-name').value.trim() : '' }),
         });
         if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
         await openCheckout(data);
