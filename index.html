@@ -742,6 +742,7 @@
         <label class="pc-check"><input type="checkbox" id="pc-gift-check"> This is a gift</label>
         <div class="pc-gift-box" id="pc-gift-box">
           <input class="pc-input" id="pc-gift-email" type="email" autocomplete="off" placeholder="Their email address" maxlength="120">
+          <input class="pc-input" id="pc-gift-name" type="text" autocomplete="off" placeholder="Their name" maxlength="80" style="margin-top:8px">
           <p class="pc-hint">We'll email the punch card to them. You'll get a confirmation too.</p>
         </div>
 
@@ -823,7 +824,7 @@
         const data = await api('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product: product.key, promo: '', gift_email: isGift ? giftEmail : '' }),
+          body: JSON.stringify({ product: product.key, promo: '', gift_email: isGift ? giftEmail : '', gift_name: isGift ? $('pc-gift-name').value.trim() : '' }),
         });
         if (!data.publishableKey) throw new Error('Card payments are not switched on yet.');
         await openCheckout(data);
