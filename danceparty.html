@@ -12,7 +12,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Holiday Dance Party | LevelUp Pickleball Club — Canonsburg, PA</title>
-  <meta name="description" content="LevelUp Holiday Dance Party — Thursday, December 17, 7–10 PM. Featuring DJ Shaun and Shimmy Kimmy. Open to members and visitors. $10 per ticket.">
+  <meta name="description" content="LevelUp Holiday Dance Party — Thursday, December 17, 7–10 PM. Featuring DJ Shaun and Shimmy Kimmy. Open to members and visitors. $15 per ticket.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://leveluppickleballclub.com/danceparty">
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -117,7 +117,7 @@
   <div class="dance-chips">
     <span class="dance-chip hot">Thu · Dec 17</span>
     <span class="dance-chip">7 – 10 PM</span>
-    <span class="dance-chip gold">$10 per ticket</span>
+    <span class="dance-chip gold">$15 per ticket</span>
     <span class="dance-chip">Members &amp; Visitors</span>
   </div>
 </section>
@@ -165,8 +165,8 @@
       </div>
 
       <div class="dance-total">
-        <span id="dTotalLabel">1 ticket × $10</span>
-        <strong id="dTotal">$10.00</strong>
+        <span id="dTotalLabel">1 ticket × $15</span>
+        <strong id="dTotal">$15.00</strong>
       </div>
 
       <button type="button" class="dance-btn" id="danceBtn">Continue to Payment</button>
@@ -176,7 +176,7 @@
     <div class="dance-payarea" id="danceCheckoutWrap" style="display:none;">
       <div id="danceCheckout"></div>
     </div>
-    <p class="dance-note">Payment is processed securely by Stripe. Tickets are $10 each.</p>
+    <p class="dance-note">Payment is processed securely by Stripe. Tickets are $15 each.</p>
   </div>
 </div>
 
@@ -185,7 +185,7 @@
 (function () {
   var WORKER_URL = 'https://lpc-stripe-worker.s-jackson.workers.dev';
   var STRIPE_PUBLISHABLE_KEY = 'pk_live_51Phz4uByPDcoX1D7ypZ6h0w4fJ4mi2g9yx8orNfHKl7Q4ItIjsb5m2lGbVWmbFg0wk5J2WYp1WTgZTRRNwuzOs0B00AssY70P3';
-  var PRICE = 10;
+  var PRICE = 15;
   var stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
   var embedded = null;
 
