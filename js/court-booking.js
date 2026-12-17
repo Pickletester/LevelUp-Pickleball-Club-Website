@@ -131,7 +131,7 @@
 
   // The promo currently valid for the chosen options (duration/courts/booker). null if none.
   function activePromo() {
-    var promo = PROMOS[(state.promo || '').toLowerCase().trim()];
+    var promo = promoFor();
     if (!promo) return null;
     if (promo.durations && promo.durations.indexOf(state.duration) === -1) return null;
     if (promo.maxCourts && state.courts > promo.maxCourts) return null;
@@ -168,6 +168,29 @@
     if (!any) grid.innerHTML = '<div class="cb-hint">No openings for ' + state.courts + ' court' + (state.courts > 1 ? 's' : '') + ' at this length. Try a shorter booking, fewer courts, or another day.</div>';
   }
 
+  // The active promo: a built-in code, or a one-time guest code the server confirmed.
+  function promoFor() {
+    var key = (state.promo || '').toLowerCase().trim();
+    return PROMOS[key] || (state.remotePromo && state.remotePromo.key === key ? state.remotePromo : null);
+  }
+
+  // One-time guest codes aren't built in, so ask the server whether a typed code is valid.
+  var remoteTimer = null;
+  function checkRemotePromo() {
+    var key = (state.promo || '').toLowerCase().trim();
+    if (!key || PROMOS[key] || key.length < 6) { state.remotePromo = null; return; }
+    clearTimeout(remoteTimer);
+    remoteTimer = setTimeout(function () {
+      fetch(WORKER + '/promo-check?code=' + encodeURIComponent(key))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          state.remotePromo = (d && d.valid) ? { key: key, percentOff: d.percentOff, label: d.label } : null;
+          renderSummary();
+        })
+        .catch(function () { state.remotePromo = null; });
+    }, 400);
+  }
+
   function renderSummary() {
     if (!state.date) return;
     var answered = state.bookerType === 'member' || state.bookerType === 'guest';
@@ -175,7 +198,7 @@
     var startMins = hasTime ? minutesOf(state.time) : 0;
     var minutesLen = DURATION_MINS[state.duration];
     var rental = hasTime ? courtRentalEstimate(startMins, minutesLen) * state.courts : 0;
-    var promo = PROMOS[(state.promo || '').toLowerCase().trim()];
+    var promo = promoFor();
     var promoOk = promo
       && (!promo.durations || promo.durations.indexOf(state.duration) !== -1)
       && (!promo.maxCourts || state.courts <= promo.maxCourts)
@@ -644,7 +667,7 @@
       };
     });
     el('cbPayAtClub').onchange = function () { state.payAtClub = this.checked; renderSummary(); };
-    el('cbPromo').oninput = function () { state.promo = this.value; renderSummary(); };
+    el('cbPromo').oninput = function () { state.promo = this.value; checkRemotePromo(); renderSummary(); };
 
     el('cbFirstVisitApply').onclick = async function () {
       var btn = this, note = el('cbFirstVisitApplied');
